@@ -3,5 +3,6 @@
 - 扩大应用兼容性覆盖，记录 QQ、酷安和其他应用的具体页面与重现条件。
 - 在现有真机基线之外补充 Metal 重载和长时间交互数据。
 - 按不同 PLQ110 硬件和存储配置补充 UFS、无线网络与返回 Android 的复测记录。
+- ADSP PAS 关停超时保持未解决，专项真机试验暂停。恢复时从 READY 至接管阶段的原厂状态对照切入。[ADSP 调查](../progress/adsp-pas-shutdown.md)
 
 当前可用范围以[真机验证记录](../progress/ace6-status.md)为准。

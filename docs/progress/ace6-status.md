@@ -12,4 +12,11 @@
 
 QQ 球球人修复通过缓冲区完成状态决定何时可复用 Metal 缓冲区，保留零拷贝和异步提交。第 33 轮真机观察及 183 个独立采样帧均未出现此前的错位频闪。[Metal 缓冲区实现](https://github.com/iidamie/hackios-xnu-userland/blob/cde2c82209311da20afe65b4e696e3c9ab20a9f7/userland/src/metal/annibalemetal_completion.inc)
 
-[设备文档](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/README.md)保留历次 bring-up 记录。上述为迁移前的真机结果。源码重组后的宿主结果见[构建与回归](source-migration.md)。
+上表为源码迁移前的真机结果。源码重组的宿主结果见[构建与回归](source-migration.md)，历次 bring-up 记录见[设备文档](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/README.md)。
+
+## System03 公共平台层验收
+
+- AOSS、RPMh 和 SCM 按 OnePlus SM8750 源码复核。宿主测试覆盖 QMP 回收、TCS 应答、BCM 聚合、SCM 续调用和 WAITQ。Wi-Fi 开启及关闭的内核分别完整编译并链接 72 和 54 个编译单元。
+- PLQ110 的 23G90 RAM 启动确认 USB 双向各 65,536 字节、AOP 消费 WLAN 14/14 条 PDC、无线接口注册、A830 阶段 23、SpringBoard Metal 命令完成与 9 张非黑帧、按键及触控驱动就绪、UFS System 只读切根和 APFS Data 读写挂载。
+- USB 请求退出后，WLAN 复位，Data 同步及刷新返回零且请求列表已恢复。设备回到 Android A 槽。UEFI 最终日志与复位原因未取得，与原 System03 退出对照的日志覆盖范围一致。此轮验证覆盖无线初始化，关联与吞吐未测。
+- ADSP PAS 关停超时保持未解决，暂停新增专项实机试验。扬声器、完整 PAS 关停和硬件 WAITQ 未纳入本次公共层验收。[ADSP 调查](adsp-pas-shutdown.md)

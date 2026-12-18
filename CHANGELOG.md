@@ -1,5 +1,11 @@
 # 一加 Ace 6 更新日志
 
+## System03 公共平台层
+
+- 统一 WLAN 与 ADSP 诊断的 AOSS QMP 确认和共享通道生命周期。
+- 复核 RPMh CMD_DB、TCS 命令确认和 BCM 聚合状态，统一 GPU 和 PAS 诊断的 SCM 标准调用。
+- 完成 Wi-Fi 开关两种内核构建及 System03 真机综合验证。ADSP PAS 关停超时仍待解决，历次试验已归档。[验收记录](docs/progress/ace6-status.md) · [ADSP 调查](docs/progress/adsp-pas-shutdown.md)
+
 ## 源码仓库重组
 
 - 主仓库固定内核、用户态和 TrollStore 三个子模块。各组件从官方上游建立 Ace 6 分支。

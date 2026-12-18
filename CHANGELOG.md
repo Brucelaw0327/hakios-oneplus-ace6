@@ -1,5 +1,10 @@
 # 一加 Ace 6 更新日志
 
+## System03 内置扬声器
+
+- 接入 K90 的 AudioReach 异步播放链路，使用 Ace 6 的 LPASS 固件、DMA 和双 TFA9866 功放。
+- 真机通过低音量播放与 PCM 排空验收。ADSP PAS 关停仍待解决。[验收记录](docs/progress/ace6-status.md#system03-扬声器播放验收)
+
 ## System03 公共平台层
 
 - 统一 WLAN 与 ADSP 诊断的 AOSS QMP 确认和共享通道生命周期。

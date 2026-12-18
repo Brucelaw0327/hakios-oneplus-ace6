@@ -1,0 +1,22 @@
+# Ace 6 文档
+
+## 1. 当前进展
+
+- [真机验证范围](progress/ace6-status.md)
+- [源码迁移与宿主回归](progress/source-migration.md)
+- [功能待办](backlog/README.md)
+
+## 2. 使用、开发与设备操作
+
+- [体验说明](user-guide.md)
+- [开发指南](development.md)
+- [构建环境](../docker/README.md)
+
+## 3. 存储、引导与图形
+
+- [板级设备与 bring-up 记录](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/README.md)
+- [iOS 26 移植过程](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/docs/porting/ace6-ios26.md)
+- [UFS 与 APFS](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/ufs/README.md)
+- [Direct Metal](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/gpu/direct-metal/README.md)
+- [图形故障分析与性能记录](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/gpu/direct-metal/PERFORMANCE.md)
+- [TrollStore 和 USB IPA 传输](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/ipa/README.md)

@@ -1,0 +1,60 @@
+# 开发指南
+
+## 1. 环境
+
+在 Linux 或 WSL 准备 Git、Python、Meson、Ninja、Clang、cctools 和 Darwin 链接器。板级固件构建还需要 Mu-Silicium 及其 EDK2 依赖。以下命令从主仓库根目录执行。
+
+## 2. 检出源码
+
+```bash
+git submodule update --init --recursive
+git submodule status --recursive
+```
+
+三份组件各自从官方上游同步。对需要修改的子模块切换到 `ace6-port`，再在该组件提交，最后在顶层记录新的 gitlink。常规构建读取固定的提交。
+
+## 3. 准备 iOS 和板级输入
+
+准备 23G90 解包目录（`IOS`）、iPhoneOS 26.5 SDK（`DARWIN_SDK`）和本地板级输入（`ACE6_DEVICE_INFO`，默认顶层的 `device-info/`）。固件构建读取 PLQ110 的 `xbl-config-layout.json`、`memory-audit-v38/device-tree.dtb` 与 `memory-audit-v38/iomem.txt`。扩展 RAM 配置还读取 `memory-audit-v66/` 中的设备树和内存映射。Adreno 830 的输入位于 `gpu-android-v1/firmware/`。
+
+## 4. 构建内核
+
+```bash
+bash hackios-xnu-kernel/devices/ace6/setup-linux.sh
+bash hackios-xnu-kernel/ios26-work/build-kernel-ace6.sh
+```
+
+`XNU_SRC` 指向本地 XNU 12377 工作树，`XNUDEPS` 指向构建依赖，`XNU_CLANG_DIR` 与 `CCTOOLS` 指向工具链。common 构建生成 Direct Metal 使用的编译数据库、基础对象和链接参数。
+
+## 5. 构建 loader 和 USB stage1
+
+```bash
+ACE6_RAM_PROFILE=expanded bash hackios-xnu-kernel/ios26-work/build-firmware-ace6.sh
+python3 hackios-xnu-kernel/devices/ace6/package-stage1.py \
+  --mu "$MU_ACE6" \
+  --fd "$MU_ACE6/Build/ace6UsbPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd" \
+  --fdt "$ACE6_DEVICE_INFO/memory-audit-v38/device-tree.dtb" \
+  --output out/stage1/ace6-stage1-ramboot.img --purpose usb-ram-root
+```
+
+`MU_ACE6` 对应 Mu-Silicium 提交 `8471e47f5248ebbffc2e6196b683204163efe155`，需准备其依赖。
+
+## 6. 构建用户态与 RAM 包
+
+```bash
+DIRECT_STAGE1="$PWD/out/stage1" bash tools/build-direct-metal.sh out/direct-metal
+```
+
+`DIRECT_BUILD` 默认使用 `out/direct-metal-build`，`DIRECT_BASE` 可指向预制的基础 System 目录。AIR 通过 `AIR_VENV` 与 `AIR_CROSS` 选择构建环境。Metal 使用 `DARWIN_DYLIB_LD`。顶层入口依次构建 AIR、Metal 和 Direct Metal 内核，再生成本地启动包和 SHA256SUMS。
+
+使用已部署的 UFS System 时，传入 `--ufs-root`、`--ufs-data` 和对应收据。在 APFS Data 上启用 TrollStore 时增加 `--ipa-installer`。完整性能配置需要 `ACE6_FULL_PERFORMANCE=1` 以及 `--joint-perf-full`；启用图形缓存需同时设置 `ACE6_PRIVATE_AIR_CACHE=1`、`ACE6_PRIVATE_PIPELINE_CACHE=1`。Wi-Fi 构建使用 `ACE6_WIFI=1` 和 `--wifi-firmware`，固件按本机出厂数据核对。详见 [UFS 打包](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/ufs/README.md)和 [Direct Metal](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/gpu/direct-metal/README.md)。
+
+## 7. 宿主验证
+
+```bash
+python3 hackios-xnu-kernel/devices/ace6/gpu/direct-metal/test-performance.py
+python3 hackios-xnu-kernel/devices/ace6/gpu/direct-metal/test-cpu.py
+python3 hackios-xnu-kernel/devices/ace6/ufs/test-ufs.py
+```
+
+提交前核对构建产物、组件 Git 引用及对应的[迁移验证记录](progress/source-migration.md)。宿主日志、设备输入和生成镜像保存在本机。

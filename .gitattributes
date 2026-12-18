@@ -1,0 +1,9 @@
+# Keep source and boot arguments in LF format on Windows and Linux.
+* text=auto eol=lf
+
+# Some upstream files use CRLF. Patches must preserve their exact context
+# and the leading spaces on context lines.
+*.patch -text -whitespace
+
+# Keep the upstream license history verbatim.
+overlays/hakios/devices/ace6/usb/dwc3/LICENSE-History.Mu_Basecore.txt -whitespace

@@ -1,0 +1,68 @@
+<div align="center">
+
+# 一加 Ace 6 运行 iOS 26
+
+**`hakios-oneplus-ace6` · XNU 12377 · iOS 26.6.2（23G90）**
+
+将 [HakiOS](https://github.com/oosexgang/hakios-xnu-kernel) 移植到 **一加 Ace 6（PLQ110，骁龙 8 至尊版 / SM8750）**，保留 Android 启动和返回路径。
+
+[亮点](#1-亮点) · [支持状态](#2-支持状态) · [体验与安装](#3-体验与安装) · [常见问题](#4-常见问题) · [工作原理](#5-工作原理) · [开发与仓库](#6-开发与仓库) · [免责声明](#7-免责声明)
+
+</div>
+
+> **实验阶段。** 真机验证覆盖 PLQ110 上的 iOS 26.6.2（23G90）。构建所需的系统输入、SDK 与板级固件由使用者在本机准备。
+
+## 1. 亮点
+
+- **真机直接运行 iOS 26**。从 RAM 引导进入桌面，已验证触控、主屏滑动、按键截图和照片 App 查看。
+- **Adreno 830 硬件渲染**。Direct Metal 提交保留零拷贝和异步执行。第 33 轮核对了 QQ 球球人画面的缓冲区复用修复。
+- **应用与数据保留**。UFS 上的 APFS Data 可保留应用与设置。通过运行态 USB 传入本地 IPA，由 TrollStore 安装。
+- **五指返回 Android**。五指同时长按约 1.5 秒，当前配置下同步 Data 后返回 Android。
+
+## 2. 支持状态
+
+| 功能 | 已验证范围 |
+| --- | --- |
+| 引导与返回 | RAM 引导进入桌面，五指长按返回 Android |
+| 触控与截图 | 主屏滑动、物理按键触发截图、照片 App 查看 |
+| Direct Metal | 桌面滑动、QQ 球球人画面 |
+| UFS 存储 | System 切根、APFS Data 挂载和退出回写 |
+| 运行态 USB | 双向传输校验、本地 IPA 分块传输 |
+| 应用兼容性 | 酷安、QQ 安装和启动。其他页面与应用按场景验证 |
+
+[真机验证记录](docs/progress/ace6-status.md) · [板级开发记录](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/README.md) · [功能待办](docs/backlog/README.md)
+
+## 3. 体验与安装
+
+在 Linux 或 WSL 准备本地系统输入、交叉工具链和板级固件，构建 USB stage1 与 RAM 启动包。已有 UFS System 和 APFS Data 的设备可选择 UFS 启动配置，并随包启用 TrollStore。[体验说明](docs/user-guide.md) · [开发指南](docs/development.md)
+
+## 4. 常见问题
+
+- **支持哪些设备？** 板级配置和真机验证覆盖一加 Ace 6（PLQ110）。
+- **下载源码后还需准备什么？** 准备 iOS 23G90 的本机系统输入、iPhoneOS SDK、Mu-Silicium 依赖和板级固件。[环境与构建](docs/development.md)
+- **怎样安装应用？** 启用 TrollStore 的 UFS 启动包可从文件管理器或运行态 USB 安装 IPA。[IPA 安装指南](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/ipa/README.md)
+
+## 5. 工作原理
+
+Mu-Silicium UEFI 初始化 PLQ110，并通过 RAM USB 加载适配后的 XNU 和启动卷。XNU 启动 iOS 用户态，Direct Metal 将绘制工作提交给 Adreno 830。UFS 配置使用只读 System 卷和可写 APFS Data 卷。定时返回、USB 停止与五指长按进入同一设备退出路径。[引导适配](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/docs/porting/ace6-ios26.md) · [图形后端](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/gpu/direct-metal/README.md) · [UFS 说明](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/ufs/README.md)
+
+## 6. 开发与仓库
+
+```bash
+git clone --recurse-submodules https://github.com/iidamie/hakios-oneplus-ace6.git
+cd hakios-oneplus-ace6
+```
+
+| 组件 | 官方上游 | Ace 6 维护范围 |
+| --- | --- | --- |
+| `hackios-xnu-kernel` | `oosexgang/hakios-xnu-kernel` | XNU、common、板级驱动、loader 和固件构建 |
+| `hackios-xnu-userland` | `oosexgang/hackios-xnu-userland` | Direct Metal、AIR、输入桥及设备用户态 |
+| `TrollStore` | `opa334/TrollStore` | iOS 26 用户态兼容和 Ace 6 打包 |
+
+三个组件独立基于各自官方上游的 Git 历史，在各自的 `ace6-port` 分支维护源码。顶层仓库通过子模块固定构建提交。K90 和 Ace 6 在相同官方仓库的 Fork 网络中并行维护。Ace 6 的仓库组织、文档结构及部分移植实现参考 [REDMI K90 项目](https://github.com/iola1999/hackios-redmi-k90-annibale)。板级部分实现参考 [PLQ110 社区移植](https://github.com/SUlTlUS/hackios-oneplus-ace6-plq110)。
+
+[文档索引](docs/README.md) · [提交与维护约定](AGENTS.md) · [更新日志](CHANGELOG.md)
+
+## 7. 免责声明
+
+项目处于实验阶段。UFS 部署前请按[存储文档](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/ufs/README.md)核对自己的分区布局并备份数据。本仓库的项目许可、第三方许可和文档归属见 [LICENSE](LICENSE)、[LICENSE.APSL](LICENSE.APSL) 和 [licenses](licenses/)。

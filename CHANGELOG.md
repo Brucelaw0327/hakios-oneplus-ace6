@@ -1,5 +1,10 @@
 # 一加 Ace 6 更新日志
 
+## System03 视频编解码与 Safari 合成
+
+- 接入 SM8750 Iris v3.5 的 H.264、HEVC 硬解及 H.264 硬编。带 Wi-Fi 的 UFS 配置默认打包本机 VPU 固件和 VideoToolbox 插件。
+- 修复 Safari 播放期间仅更新界面时丢失视频层导致的间歇黑闪。显示驱动按提交中的更新和清除标志合成图层。[真机与宿主验证](docs/progress/ace6-status.md#system03-视频编解码与-safari-合成)
+
 ## System03 Wi-Fi 重连
 
 - 修复大流量传输后 Wi-Fi 停止收包、重新连接时收不到握手帧的问题。发送线程为接收和控制通道预留缓冲，驱动会补回分配失败的接收缓冲。

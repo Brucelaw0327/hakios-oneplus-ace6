@@ -49,12 +49,22 @@ DIRECT_STAGE1="$PWD/out/stage1" bash tools/build-direct-metal.sh out/direct-meta
 
 使用已部署的 UFS System 时，传入 `--ufs-root`、`--ufs-data` 和对应收据。在 APFS Data 上启用 TrollStore 时增加 `--ipa-installer`。完整性能配置需要 `ACE6_FULL_PERFORMANCE=1` 以及 `--joint-perf-full`；启用图形缓存需同时设置 `ACE6_PRIVATE_AIR_CACHE=1`、`ACE6_PRIVATE_PIPELINE_CACHE=1`。Wi-Fi 构建使用 `ACE6_WIFI=1` 和 `--wifi-firmware`，固件按本机出厂数据核对。详见 [UFS 打包](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/ufs/README.md)和 [Direct Metal](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/gpu/direct-metal/README.md)。
 
+### System03 视频载荷
+
+将本机的 Iris v3.5 固件放在 `hackios-xnu-kernel/ios26-work/inputs/vpu35_4v.mbn`，或用 `--vpu-firmware` 指定文件。PLQ110 的 PCIe 启动路径负责准备共享 Apps SMMU。启用 Wi-Fi 的 UFS 包默认编译并装入 VideoToolbox 插件和固件，缺少输入时打包会报告错误。`--no-iris` 供诊断对照使用。
+
+复用已部署的 System03 时，将 `DIRECT_BASE` 指向包含该系统卷及校验清单的现有目录。日常手动返回可传 `--return-after 0`，并在 `test-resident-ramboot.py` 使用 `--runtime-usb --runtime-logs --stay-running`。打包入口的定时返回默认值为 180 秒。核对 XNUP 清单中的 `video_toolbox`、`vpu_firmware_sha256` 和 `boot_args`，使用清单指定的 Boot 卷。
+
 ## 7. 宿主验证
 
 ```bash
 python3 hackios-xnu-kernel/devices/ace6/gpu/direct-metal/test-performance.py
 python3 hackios-xnu-kernel/devices/ace6/gpu/direct-metal/test-cpu.py
 python3 hackios-xnu-kernel/devices/ace6/ufs/test-ufs.py
+python3 hackios-xnu-kernel/devices/ace6/test-iris-routes.py
+c++ -std=c++17 -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie \
+  hackios-xnu-kernel/devices/ace6/test-framebuffer-layers.cpp -o /tmp/ace6-test-layers
+/tmp/ace6-test-layers
 ```
 
 提交前核对构建产物、组件 Git 引用及对应的[迁移验证记录](progress/source-migration.md)。宿主日志、设备输入和生成镜像保存在本机。

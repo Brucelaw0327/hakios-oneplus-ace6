@@ -3,6 +3,7 @@
 ## System03 视频编解码与 Safari 合成
 
 - 接入 SM8750 Iris v3.5 的 H.264、HEVC 硬解及 H.264 硬编。带 Wi-Fi 的 UFS 配置默认打包本机 VPU 固件和 VideoToolbox 插件。
+- 单遍合成视频与半透明播放控件，减少面板内存读回。修正应用切换动画中裁剪行的非对齐写入。
 - 修复 Safari 播放期间仅更新界面时丢失视频层导致的间歇黑闪。显示驱动按提交中的更新和清除标志合成图层。[真机与宿主验证](docs/progress/ace6-status.md#system03-视频编解码与-safari-合成)
 
 ## System03 Wi-Fi 重连

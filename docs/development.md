@@ -65,6 +65,9 @@ python3 hackios-xnu-kernel/devices/ace6/test-iris-routes.py
 c++ -std=c++17 -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie \
   hackios-xnu-kernel/devices/ace6/test-framebuffer-layers.cpp -o /tmp/ace6-test-layers
 /tmp/ace6-test-layers
+c++ -std=c++17 -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie \
+  hackios-xnu-kernel/devices/ace6/test-video-composite.cpp -o /tmp/ace6-test-video-composite
+/tmp/ace6-test-video-composite
 ```
 
 提交前核对构建产物、组件 Git 引用及对应的[迁移验证记录](progress/source-migration.md)。宿主日志、设备输入和生成镜像保存在本机。

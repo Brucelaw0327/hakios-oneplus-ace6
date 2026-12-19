@@ -1,5 +1,10 @@
 # 一加 Ace 6 更新日志
 
+## System03 Wi-Fi 重连
+
+- 修复大流量传输后 Wi-Fi 停止收包、重新连接时收不到握手帧的问题。发送线程为接收和控制通道预留缓冲，驱动会补回分配失败的接收缓冲。
+- 修复站点编号为 0 时重连后无法获取 IPv4 的问题。驱动确认连接丢失后会清理旧连接并通知系统。[真机对照与验证范围](docs/progress/ace6-status.md#system03-wi-fi-重连验证)
+
 ## System03 Wi-Fi 下行
 
 - 修正 160 MHz 信道识别和双流接收能力声明，默认启用 Block Ack。Ace 6 真机三轮局域网 HTTP 下载达到 117.22–153.64 Mbps。[测试记录](docs/progress/ace6-status.md#system03-wi-fi-下行验证)

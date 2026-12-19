@@ -1,5 +1,9 @@
 # 一加 Ace 6 更新日志
 
+## System03 Wi-Fi 下行
+
+- 修正 160 MHz 信道识别和双流接收能力声明，默认启用 Block Ack。Ace 6 真机三轮局域网 HTTP 下载达到 117.22–153.64 Mbps。[测试记录](docs/progress/ace6-status.md#system03-wi-fi-下行验证)
+
 ## System03 内置扬声器
 
 - 接入 K90 的 AudioReach 异步播放链路，使用 Ace 6 的 LPASS 固件、DMA 和双 TFA9866 功放。
